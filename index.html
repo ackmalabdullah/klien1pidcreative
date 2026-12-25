@@ -2318,6 +2318,63 @@
     .ticket .inc ul {
       padding-left: 0
     }
+
+    .no {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+      border-radius: 99px;
+      padding: 2px 10px;
+      margin-bottom: 14px
+    }
+
+    .pk {
+      display: none
+    }
+
+    @media(max-width:767px) {
+      .pk {
+        display: block;
+        text-align: center;
+        font-size: .85rem;
+        color: var(--muted)
+      }
+
+      .pk b {
+        color: var(--blue-2)
+      }
+
+      .dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 8px
+      }
+
+      .dots i {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        background: #555;
+        transition: var(--t)
+      }
+
+      .dots i.on {
+        width: 24px;
+        background: var(--blue-2)
+      }
+
+      .prod {
+        gap: 12px;
+        padding: 18px 7%;
+        scroll-padding: 0
+      }
+
+      .prod>article {
+        flex: 0 0 100%
+      }
+    }
   </style>
 </head>
 
@@ -2536,14 +2593,12 @@
               <h1 style="font-size:clamp(2rem,4.5vw,3.6rem)">Product</h1>
             </div>
           </div>
-          <div class="swipe">
-            <div><button aria-pressed="true">1. Social Media</button><button aria-pressed="false">2.
-                Produksi</button><button aria-pressed="false">3. Alur Kerja</button></div>
-            <p lang="id">← Geser kartu atau ketuk tombol di atas →</p>
-          </div>
+          <p class="pk" lang="id">Ada <b>2 paket layanan</b>, geser ke samping <span aria-hidden="true">→</span><span
+              class="dots" aria-hidden="true"><i class="on"></i><i></i></span></p>
           <div class="prod">
             <article class="pass">
               <div class="hole" aria-hidden="true"></div>
+              <p class="no" lang="id">Paket 1 dari 2</p>
               <h3>A. Digital Content &amp; Social Media</h3>
               <p class="mut">Service: Social Media Management</p>
               <h2>Content. Strategy. Growth.</h2>
@@ -2588,6 +2643,7 @@
               </div>
             </article>
             <article class="ticket">
+              <p class="no" lang="id">Paket 2 dari 2</p>
               <h3>B. Commercial &amp; Creative Production</h3>
               <p class="mut">Service: Creative Production</p>
               <h2>Ideas. Visuals. Stories.</h2>
@@ -2604,19 +2660,6 @@
                   <li><b>Brand Campaign Production</b>visual concepts and campaign execution.</li>
                 </ul>
               </div>
-            </article>
-            <article class="stamp" lang="id">
-              <h3>4-Step Process</h3>
-              <p class="mut">Ketuk tiap stempel untuk melihat tahap kerja.</p>
-              <div class="stamps"><button data-s="0" aria-pressed="true"><b>01</b>Brief</button><button data-s="1"
-                  aria-pressed="false"><b>02</b>Concept</button><button data-s="2"
-                  aria-pressed="false"><b>03</b>Production</button><button data-s="3"
-                  aria-pressed="false"><b>04</b>Launch</button></div>
-              <div class="bar"><i></i></div>
-              <p aria-live="polite"><b id="sn">1 / 4</b> <span id="sd">Kami memahami brand, tujuan, dan audiens
-                  kamu.</span></p>
-              <div class="mail"><span>pid.creativebyphotoid@gmail.com</span><button class="btn o"
-                  id="copy">Salin</button></div>
             </article>
           </div>
           <div class="cta">
@@ -2805,18 +2848,14 @@
 
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     // Geser kartu Product di HP
-    const track = $('.prod'), cards = $$('.prod>article'), tabs = $$('.swipe button');
+    const track = $('.prod'), cards = $$('.prod>article');
     function sync() {
       if (innerWidth >= 768) { track.style.height = ''; return; }
       const step = cards[1].offsetLeft - cards[0].offsetLeft || 1;
       const i = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / step)));
       track.style.height = cards[i].offsetHeight ? `${cards[i].offsetHeight + 36}px` : '';
-      tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === i));
+      $$('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     }
-    tabs.forEach((t, i) => t.onclick = () => {
-      track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
-      if (track.getBoundingClientRect().top < 0) window.scrollTo({ top: $('.swipe').parentElement.offsetTop, behavior: 'smooth' });
-    });
     track.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     window.addEventListener('hashchange', () => requestAnimationFrame(sync));
@@ -2844,21 +2883,6 @@
     // Autoplay hero pelan, berhenti saat hover/fokus
     if (!location.search.includes('static') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       setInterval(() => { if (!$('.hero').matches(':hover, :focus-within')) go(1); }, 7000);
-    // Kartu stempel 4 tahap
-    const STEPS = ['Kami memahami brand, tujuan, dan audiens kamu.', 'Kami menyusun ide, arah visual, dan alur cerita.', 'Konsep diproduksi menjadi foto, video, dan desain.', 'Konten dipublikasikan lalu dievaluasi.'];
-    $$('.stamps button').forEach(btn => btn.onclick = () => {
-      const n = +btn.dataset.s;
-      $$('.stamps button').forEach((x, i) => { x.setAttribute('aria-pressed', i === n); x.classList.toggle('done', i <= n); });
-      $('.bar i').style.width = `${(n + 1) * 25}%`; $('#sn').textContent = `${n + 1} / 4`; $('#sd').textContent = STEPS[n];
-    });
-    $('.stamps button').classList.add('done');
-    $('#copy').onclick = async () => {
-      let ok = false;
-      try { await navigator.clipboard.writeText(SITE_CONFIG.email); ok = true; }
-      catch (e) { const t = document.createElement('textarea'); t.value = SITE_CONFIG.email; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
-      $('#copy').textContent = ok ? 'Tersalin!' : 'Gagal, salin manual';
-      setTimeout(() => $('#copy').textContent = 'Salin', 2000);
-    };
   </script>
 </body>
 
