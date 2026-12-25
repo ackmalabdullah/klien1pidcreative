@@ -2105,31 +2105,13 @@
       border-color: var(--line)
     }
 
-    @media(min-width:769px) {
+    @media(min-width:768px) {
       .prod .ticket {
         transform: rotate(.8deg)
       }
     }
 
-    @media(max-width:768px) {
-      .prod {
-        display: flex;
-        flex-direction: column;
-        overflow: visible;
-        height: auto !important;
-        gap: 24px;
-        padding: 0;
-        width: 100%
-      }
-
-      .prod>article {
-        flex: none;
-        width: 100%;
-        max-width: 100%;
-        margin: 0 auto;
-        transform: none !important
-      }
-
+    @media(max-width:767px) {
       .logo img {
         height: 26px
       }
@@ -2175,6 +2157,166 @@
     .s1 .lab.sub {
       margin: 14px 0 0;
       color: var(--blue-2)
+    }
+
+    /* Perbaikan HP + efek kartu */
+    footer .c {
+      grid-template-columns: 1fr auto
+    }
+
+    #home .why {
+      gap: 14px;
+      border: 0
+    }
+
+    #home .why>div {
+      padding: 28px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px
+    }
+
+    #home .why>div:hover {
+      border-color: var(--blue-mid)
+    }
+
+    .pass {
+      border: 2px solid transparent;
+      background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--brand-gradient) border-box;
+      box-shadow: 0 0 18px rgba(66, 130, 184, .35)
+    }
+
+    .ticket {
+      background: #F4F6FA;
+      color: #111;
+      filter: drop-shadow(0 0 12px rgba(50, 193, 194, .45))
+    }
+
+    .ticket .mut,
+    .ticket .inc li {
+      color: #4A4A4A
+    }
+
+    .ticket .inc li {
+      border-color: #C9CFDA
+    }
+
+    .ticket .inc li b {
+      color: #111
+    }
+
+    .ticket h2 {
+      color: var(--blue-1)
+    }
+
+    .stamp {
+      border: 2px solid var(--blue-2);
+      background: linear-gradient(145deg, #24234A, #111 55%, #0F2A2B);
+      box-shadow: 0 0 18px rgba(50, 193, 194, .3)
+    }
+
+    @media(min-width:768px) {
+      .swipe {
+        display: none
+      }
+    }
+
+    @media(max-width:767px) {
+      footer .c {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .slide .c.s1 {
+        align-content: center
+      }
+
+      .s1 .l {
+        display: contents
+      }
+
+      .s1 .r {
+        order: 1;
+        margin-top: 18px
+      }
+
+      .s1 .acts {
+        order: 2;
+        margin-top: 10px
+      }
+
+      #home .why {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .swipe {
+        display: block;
+        position: sticky;
+        top: var(--nav);
+        z-index: 5;
+        background: var(--bg);
+        padding: 10px 0 6px;
+        margin: 0
+      }
+
+      .swipe div {
+        display: flex;
+        gap: 6px
+      }
+
+      .swipe button {
+        flex: 1;
+        min-width: 0;
+        padding: 0 4px;
+        font-size: .75rem;
+        border: 1px solid #555;
+        color: #fff
+      }
+
+      .swipe button[aria-pressed=true] {
+        background: var(--blue-2);
+        border-color: var(--blue-2);
+        color: #0A0A0A
+      }
+
+      .swipe p {
+        text-align: center;
+        font-size: .75rem;
+        color: var(--muted);
+        margin-top: 6px
+      }
+
+      .prod {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 24px;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding: 18px 10px;
+        scroll-padding: 0 10px;
+        transition: height .3s
+      }
+
+      .prod>article {
+        flex: 0 0 100%;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        transform: none !important;
+        scroll-snap-align: center;
+        scroll-snap-stop: always
+      }
+
+      .prod>.rv {
+        opacity: 1;
+        translate: none
+      }
+    }
+
+    .ticket .inc ul {
+      padding-left: 0
     }
   </style>
 </head>
@@ -2394,6 +2536,11 @@
               <h1 style="font-size:clamp(2rem,4.5vw,3.6rem)">Product</h1>
             </div>
           </div>
+          <div class="swipe">
+            <div><button aria-pressed="true">1. Social Media</button><button aria-pressed="false">2.
+                Produksi</button><button aria-pressed="false">3. Alur Kerja</button></div>
+            <p lang="id">← Geser kartu atau ketuk tombol di atas →</p>
+          </div>
           <div class="prod">
             <article class="pass">
               <div class="hole" aria-hidden="true"></div>
@@ -2495,8 +2642,6 @@
             onerror="this.parentNode.classList.add('nf');this.remove()"><span>Pid.<i>creative</i></span></a>
         <p>Make People Want the Brand, Not Just the Product.</p>
       </div>
-      <nav aria-label="Footer"><a href="#home">HOME</a> · <a href="#portfolio">PORTFOLIO</a> · <a
-          href="#product">PRODUCT</a></nav>
       <div class="r">
         <p>Based in Jakarta, Indonesia</p>
         <p>© 2026 PID.CREATIVE®</p>
@@ -2659,7 +2804,24 @@
 
 
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    wire(); route();
+    // Geser kartu Product di HP
+    const track = $('.prod'), cards = $$('.prod>article'), tabs = $$('.swipe button');
+    function sync() {
+      if (innerWidth >= 768) { track.style.height = ''; return; }
+      const step = cards[1].offsetLeft - cards[0].offsetLeft || 1;
+      const i = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / step)));
+      track.style.height = cards[i].offsetHeight ? `${cards[i].offsetHeight + 36}px` : '';
+      tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === i));
+    }
+    tabs.forEach((t, i) => t.onclick = () => {
+      track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
+      if (track.getBoundingClientRect().top < 0) window.scrollTo({ top: $('.swipe').parentElement.offsetTop, behavior: 'smooth' });
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    window.addEventListener('hashchange', () => requestAnimationFrame(sync));
+    document.fonts.ready.then(sync);
+    wire(); route(); sync();
     // Reveal halus saat scroll. Tambahkan ?static di URL (sebelum #) untuk screenshot PDF.
     const still = location.search.includes('static') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) {
