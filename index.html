@@ -2375,6 +2375,43 @@
         flex: 0 0 100%
       }
     }
+
+    @media(max-width:767px) {
+      .pk.dots {
+        display: flex;
+        margin: 0
+      }
+
+      .pk.dots i {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer
+      }
+
+      .dots.run i.on {
+        background: #555
+      }
+
+      .dots.run i.on::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--blue-2);
+        animation: fill 6s linear forwards
+      }
+
+      .prod {
+        gap: 32px;
+        padding: 16px 10px;
+        scroll-padding: 0 10px
+      }
+    }
+
+    @keyframes fill {
+      from {
+        transform: translateX(-100%)
+      }
+    }
   </style>
 </head>
 
@@ -2593,12 +2630,10 @@
               <h1 style="font-size:clamp(2rem,4.5vw,3.6rem)">Product</h1>
             </div>
           </div>
-          <p class="pk" lang="id">Ada <b>2 paket layanan</b>, geser ke samping <span aria-hidden="true">→</span><span
-              class="dots" aria-hidden="true"><i class="on"></i><i></i></span></p>
+          <div class="pk dots"><i class="on"></i><i></i></div>
           <div class="prod">
             <article class="pass">
               <div class="hole" aria-hidden="true"></div>
-              <p class="no" lang="id">Paket 1 dari 2</p>
               <h3>A. Digital Content &amp; Social Media</h3>
               <p class="mut">Service: Social Media Management</p>
               <h2>Content. Strategy. Growth.</h2>
@@ -2643,7 +2678,6 @@
               </div>
             </article>
             <article class="ticket">
-              <p class="no" lang="id">Paket 2 dari 2</p>
               <h3>B. Commercial &amp; Creative Production</h3>
               <p class="mut">Service: Creative Production</p>
               <h2>Ideas. Visuals. Stories.</h2>
@@ -2860,7 +2894,21 @@
     window.addEventListener('resize', sync);
     window.addEventListener('hashchange', () => requestAnimationFrame(sync));
     document.fonts.ready.then(sync);
-    wire(); route(); sync();
+    // Geser otomatis antar paket (HP), berhenti begitu kartu disentuh
+    const AUTO_MS = 6000; // samakan dengan durasi animasi "fill" di CSS
+    let timer;
+    const goCard = i => track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' });
+    const stopAuto = () => { clearInterval(timer); $('.dots').classList.remove('run'); };
+    function playAuto() {
+      stopAuto();
+      if (innerWidth >= 768 || location.hash !== '#product' || location.search.includes('static') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      $('.dots').classList.add('run');
+      timer = setInterval(() => goCard($$('.dots i')[0].classList.contains('on') ? 1 : 0), AUTO_MS);
+    }
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => track.addEventListener(ev, stopAuto, { passive: true }));
+    $$('.dots i').forEach((d, i) => d.onclick = () => { stopAuto(); goCard(i); });
+    window.addEventListener('hashchange', () => { track.scrollLeft = 0; requestAnimationFrame(playAuto); });
+    wire(); route(); sync(); playAuto();
     // Reveal halus saat scroll. Tambahkan ?static di URL (sebelum #) untuk screenshot PDF.
     const still = location.search.includes('static') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) {
